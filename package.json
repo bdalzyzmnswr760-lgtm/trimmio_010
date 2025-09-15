@@ -1,0 +1,19 @@
+{
+  "name": "trimmio",
+  "version": "1.0.0",
+  "description": "مولد الفيديوهات القصيرة بالذكاء الاصطناعي",
+  "main": "app.py",
+  "scripts": {
+    "build": "echo 'Building for production...'",
+    "start": "python app.py"
+  },
+  "keywords": [
+    "video",
+    "ai",
+    "shorts",
+    "youtube",
+    "arabic"
+  ],
+  "author": "el_doc",
+  "license": "MIT"
+}

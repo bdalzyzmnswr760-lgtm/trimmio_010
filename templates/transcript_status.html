@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>حالة النص وجيميناي - trimmio</title>
+    <style>
+        body { font-family: Arial; background: #f7f7f7; text-align: center; }
+        .container { margin: 50px auto; padding: 30px; background: #fff; border-radius: 10px; box-shadow: 0 0 10px #ccc; max-width: 500px; }
+        .section { margin-bottom: 25px; }
+        .status-box { background: #e9ecef; padding: 15px; border-radius: 8px; margin-bottom: 10px; }
+        .clips-box { background: #f3eaff; padding: 15px; border-radius: 8px; margin-bottom: 10px; }
+        .duration { color: #555; font-size: 1.1rem; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>النص المستخرج من الفيديو</h2>
+        <div class="section status-box">
+            <strong>النص:</strong><br>
+            {{ transcript }}
+        </div>
+        <div class="section duration">
+            <strong>مدة الفيديو:</strong> {{ video_duration }}
+        </div>
+        <div class="section clips-box">
+            <strong>نتائج Gemini:</strong><br>
+            الحالة: {{ gemini_status }}<br>
+            عدد الفيديوهات المقترحة: {{ gemini_clips_count }}<br>
+            <hr>
+            <form method="POST" action="/accept_gemini">
+                <label>هل توافق على النص المقترح لهذا الفيديو؟</label><br>
+                <button type="submit" name="action" value="accept" style="background:#4caf50;color:#fff;padding:8px 18px;border:none;border-radius:5px;">قبول</button>
+                <button type="submit" name="action" value="reject" style="background:#f44336;color:#fff;padding:8px 18px;border:none;border-radius:5px;">رفض</button>
+            </form>
+        </div>
+        <a href="/">رجوع للصفحة الرئيسية</a>
+    </div>
+</body>
+</html>

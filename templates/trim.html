@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>تعديل القص - trimmio</title>
+    <style>
+        body { font-family: Arial; background: #f7f7f7; text-align: center; }
+        .container { margin: 50px auto; padding: 30px; background: #fff; border-radius: 10px; box-shadow: 0 0 10px #ccc; max-width: 400px; }
+        select, button { padding: 10px; margin: 10px 0; border-radius: 5px; border: 1px solid #ccc; width: 80%; }
+        button { background: #ffb300; color: #fff; border: none; cursor: pointer; }
+        button:hover { background: #ff9800; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>تعديل القص حسب الكلمات</h2>
+        {% if transcript %}
+        <div style="background:#f3eaff;padding:15px;border-radius:8px;margin-bottom:15px;color:#333;">
+            <strong>النص المستخرج من الفيديو:</strong><br>
+            {{ transcript }}
+        </div>
+        {% endif %}
+        {% if video_url %}
+            {% if 'youtube.com' in video_url or 'youtu.be' in video_url %}
+                <iframe width="320" height="180" src="https://www.youtube.com/embed/{{ video_url.split('v=')[-1] }}" frameborder="0" allowfullscreen></iframe>
+            {% else %}
+                <video src="/{{ video_url }}" controls width="320"></video>
+            {% endif %}
+        {% endif %}
+        <form method="POST" action="/trim">
+            <input type="hidden" name="youtube_url" value="{{ video_url }}">
+            <label>اختر كلمة البداية:</label><br>
+            <select name="start_word">
+                {% for w in words %}
+                <option value="{{ w.word }}">{{ w.word }} (ثانية {{ w.start }})</option>
+                {% endfor %}
+            </select><br>
+            <label>اختر كلمة النهاية:</label><br>
+            <select name="end_word">
+                {% for w in words %}
+                <option value="{{ w.word }}">{{ w.word }} (ثانية {{ w.start }})</option>
+                {% endfor %}
+            </select><br>
+            <button type="submit">قص الفيديو</button>
+        </form>
+    </div>
+</body>
+</html>

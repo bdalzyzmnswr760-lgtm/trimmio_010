@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>النصوص المقبولة وأداة القص - trimmio</title>
+    <style>
+        body { font-family: Arial; background: #f7f7f7; text-align: center; }
+        .container { margin: 50px auto; padding: 30px; background: #fff; border-radius: 10px; box-shadow: 0 0 10px #ccc; max-width: 500px; }
+        .clip-box { background: #e9ecef; padding: 15px; border-radius: 8px; margin-bottom: 10px; }
+        .btn { background: #ffb300; color: #fff; border: none; border-radius: 5px; padding: 10px 22px; font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 15px; }
+        .btn:hover { background: #ff9800; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>النصوص المقبولة وأداة القص</h2>
+        <div>
+            <strong>الفيديو:</strong><br>
+            <iframe width="320" height="180" src="https://www.youtube.com/embed/{{ video_url.split('v=')[-1] }}" frameborder="0" allowfullscreen></iframe>
+        </div>
+        <form method="POST">
+            {% for clip in accepted_texts %}
+            <div class="clip-box">
+                <strong>النص:</strong> {{ clip.text }}<br>
+                <strong>من ثانية:</strong> {{ clip.start }}<br>
+                <strong>إلى ثانية:</strong> {{ clip.end }}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn">قص الفيديوهات وتحويلها إلى Shorts</button>
+        </form>
+        <br>
+        <a href="/">رجوع للصفحة الرئيسية</a>
+    </div>
+</body>
+</html>

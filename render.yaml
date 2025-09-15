@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: trimmio
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: PYTHONUNBUFFERED
+        value: 1
+    disk:
+      name: trimmio-disk
+      mountPath: /tmp
+      sizeGB: 1

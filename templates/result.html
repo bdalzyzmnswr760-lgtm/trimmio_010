@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نتائج التحليل - trimmio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #7b2ff2 0%, #f357a8 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        .content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .video-info {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        .transcript-section {
+            margin-bottom: 30px;
+        }
+        .transcript-section h3 {
+            color: #7b2ff2;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        .transcript-text {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            line-height: 1.6;
+            max-height: 200px;
+            overflow-y: auto;
+            border-left: 4px solid #7b2ff2;
+        }
+        .clips-section h3 {
+            color: #7b2ff2;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        .clips-container {
+            display: grid;
+            gap: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+        .clip-card {
+            background: #ffffff;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .clip-card:hover {
+            border-color: #7b2ff2;
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(123, 47, 242, 0.2);
+        }
+        .clip-card.selected {
+            border-color: #7b2ff2;
+            background: #f8f9ff;
+        }
+        .clip-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #7b2ff2;
+            margin-bottom: 10px;
+        }
+        .clip-summary {
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+        .clip-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #888;
+        }
+        .appeal-score {
+            background: #ff6b6b;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        .appeal-score.high { background: #51cf66; }
+        .appeal-score.medium { background: #ffd43b; color: #333; }
+        .process-section {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #e9ecef;
+        }
+        .process-btn {
+            background: linear-gradient(135deg, #7b2ff2, #f357a8);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .process-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(123, 47, 242, 0.3);
+        }
+        .process-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .local-file-notice {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .back-btn {
+            display: inline-block;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            transition: background 0.3s;
+        }
+        .back-btn:hover {
+            background: #5a6268;
+            text-decoration: none;
+            color: white;
+        }
+        @media (max-width: 768px) {
+            .clips-container {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 2rem;
+            }
+            .container {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>نتائج التحليل</h1>
+            <p>تم تحليل الفيديو بنجاح واكتشاف المقاطع المقترحة</p>
+        </div>
+        
+        <div class="content">
+            <a href="/" class="back-btn">← العودة للصفحة الرئيسية</a>
+            
+            {% if local_file %}
+            <div class="local-file-notice">
+                <strong>ملاحظة:</strong> تم رفع ملف محلي. لاستخدام ميزات استخراج النص والتحليل بالذكاء الاصطناعي، يرجى رفع الملف إلى خدمة تخزين عامة أو استخدام رابط YouTube.
+            </div>
+            {% endif %}
+            
+            <div class="video-info">
+                <h3>معلومات الفيديو</h3>
+                {% if video_url.startswith('http') %}
+                    <p><strong>رابط الفيديو:</strong> <a href="{{ video_url }}" target="_blank">{{ video_url }}</a></p>
+                {% else %}
+                    <p><strong>ملف محلي:</strong> {{ video_url }}</p>
+                {% endif %}
+                
+                {% if transcript %}
+                    <p><strong>عدد الكلمات في النص:</strong> {{ transcript.split()|length }} كلمة</p>
+                {% endif %}
+            </div>
+            
+            {% if transcript %}
+            <div class="transcript-section">
+                <h3>النص المستخرج</h3>
+                <div class="transcript-text">
+                    {{ transcript }}
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if suggested_clips %}
+            <div class="clips-section">
+                <h3>المقاطع المقترحة ({{ suggested_clips|length }} مقطع)</h3>
+                
+                <form id="clipsForm" action="/process_clips" method="POST">
+                    <input type="hidden" name="video_url" value="{{ video_url }}">
+                    
+                    <div class="clips-container">
+                        {% for clip in suggested_clips %}
+                        <div class="clip-card" onclick="toggleClip(this, {{ loop.index0 }})">
+                            <div class="clip-title">{{ clip.title or 'مقطع ' + loop.index|string }}</div>
+                            <div class="clip-summary">{{ clip.summary or 'لا يوجد ملخص متاح' }}</div>
+                            <div class="clip-meta">
+                                <span>
+                                    {% if clip.start_keyword and clip.end_keyword %}
+                                        من "{{ clip.start_keyword }}" إلى "{{ clip.end_keyword }}"
+                                    {% else %}
+                                        مقطع {{ loop.index }}
+                                    {% endif %}
+                                </span>
+                                {% if clip.appeal_score %}
+                                <span class="appeal-score {{ 'high' if clip.appeal_score >= 8 else ('medium' if clip.appeal_score >= 6 else 'low') }}">
+                                    {{ clip.appeal_score }}/10
+                                </span>
+                                {% endif %}
+                            </div>
+                            <input type="checkbox" name="selected_clips" value="{{ loop.index0 }}" style="display: none;">
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="process-section">
+                        <button type="submit" class="process-btn" id="processBtn" disabled>
+                            معالجة المقاطع المحددة
+                        </button>
+                        <p style="margin-top: 15px; color: #666;">
+                            اختر المقاطع التي تريد تحويلها إلى فيديوهات قصيرة
+                        </p>
+                    </div>
+                </form>
+            </div>
+            {% else %}
+            <div class="clips-section">
+                <h3>لم يتم العثور على مقاطع مقترحة</h3>
+                <p>لم يتمكن النظام من تحليل المحتوى وإيجاد مقاطع مناسبة للتحويل إلى فيديوهات قصيرة.</p>
+                {% if not transcript %}
+                <p>يرجى التأكد من أن الفيديو يحتوي على صوت واضح ومفهوم.</p>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        let selectedCount = 0;
+        
+        function toggleClip(card, index) {
+            const checkbox = card.querySelector('input[type="checkbox"]');
+            const processBtn = document.getElementById('processBtn');
+            
+            if (card.classList.contains('selected')) {
+                card.classList.remove('selected');
+                checkbox.checked = false;
+                selectedCount--;
+            } else {
+                card.classList.add('selected');
+                checkbox.checked = true;
+                selectedCount++;
+            }
+            
+            processBtn.disabled = selectedCount === 0;
+            processBtn.textContent = selectedCount > 0 
+                ? `معالجة ${selectedCount} مقطع محدد` 
+                : 'معالجة المقاطع المحددة';
+        }
+        
+        // تحديث حالة الأزرار عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            const processBtn = document.getElementById('processBtn');
+            if (processBtn) {
+                processBtn.disabled = selectedCount === 0;
+            }
+        });
+    </script>
+</body>
+</html>

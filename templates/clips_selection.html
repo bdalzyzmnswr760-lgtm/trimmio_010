@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختيار المقاطع - trimmio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- شريط التنقل -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">trimmio</a>
+            <ul class="nav-links">
+                <li><a href="/">الرئيسية</a></li>
+                <li><a href="/upload">رفع الفيديو</a></li>
+                <li><a href="/settings">إعدادات API</a></li>
+                <li><a href="#" class="active">اختيار المقاطع</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="main-content">
+        <div class="container">
+            <!-- عنوان الصفحة -->
+            <div class="page-title">
+                <h1>اختر المقاطع التي تريد إنتاجها</h1>
+                <p>راجع المقاطع المقترحة واختر الأنسب لجمهورك</p>
+            </div>
+
+            <!-- عرض الرسائل -->
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle"></i> {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- معلومات الفيديو -->
+            {% if video_url %}
+            <div class="card" style="margin-bottom: 2rem;">
+                <h3 style="color: #667eea; margin-bottom: 1rem;">
+                    <i class="fas fa-video"></i> معلومات الفيديو
+                </h3>
+                <div class="grid grid-2">
+                    <div>
+                        <strong>المصدر:</strong> 
+                        {% if local_file %}
+                            <span style="color: #28a745;">ملف محلي</span> - {{ video_title }}
+                        {% else %}
+                            <span style="color: #ff0000;">YouTube</span>
+                        {% endif %}
+                    </div>
+                    {% if transcript %}
+                    <div>
+                        <strong>عدد الكلمات:</strong> {{ transcript.split()|length }} كلمة
+                    </div>
+                    {% endif %}
+                </div>
+                
+                {% if not local_file and video_url.startswith('http') %}
+                <div style="margin-top: 1rem;">
+                    <a href="{{ video_url }}" target="_blank" class="btn btn-secondary">
+                        <i class="fab fa-youtube"></i> مشاهدة الفيديو الأصلي
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- النص المستخرج -->
+            {% if transcript %}
+            <div class="card" style="margin-bottom: 2rem;">
+                <h3 style="color: #667eea; margin-bottom: 1rem;">
+                    <i class="fas fa-file-text"></i> النص المستخرج
+                </h3>
+                <div class="transcript-box">
+                    {{ transcript }}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- المقاطع المقترحة -->
+            {% if suggested_clips %}
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h3 style="color: #667eea; margin: 0;">
+                        <i class="fas fa-cut"></i> المقاطع المقترحة ({{ suggested_clips|length }})
+                    </h3>
+                    <div class="selection-info">
+                        <span id="selection-count">0</span> مقطع محدد
+                    </div>
+                </div>
+
+                <form id="clipsForm" action="/process_clips" method="POST">
+                    <input type="hidden" name="video_url" value="{{ video_url }}">
+                    <input type="hidden" name="clip_data" id="clip_data" value="{{ suggested_clips | tojson }}">
+                    
+                    <div class="grid grid-2" style="margin-bottom: 2rem;">
+                        {% for clip in suggested_clips %}
+                        <div class="clip-card" onclick="toggleClip(this, {{ loop.index0 }})">
+                            <div class="clip-title">
+                                {{ clip.title or 'مقطع ' + loop.index|string }}
+                            </div>
+                            
+                            <div class="clip-summary">
+                                {{ clip.summary or 'لا يوجد ملخص متاح' }}
+                            </div>
+                            
+                            <div class="clip-meta">
+                                <div>
+                                    {% if clip.start_keyword and clip.end_keyword %}
+                                        <i class="fas fa-play"></i> "{{ clip.start_keyword }}"
+                                        <br>
+                                        <i class="fas fa-stop"></i> "{{ clip.end_keyword }}"
+                                    {% else %}
+                                        <i class="fas fa-clock"></i> 
+                                        {% if clip.estimated_duration %}
+                                            {{ clip.estimated_duration }} ثانية
+                                        {% else %}
+                                            30 ثانية (تقدير)
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                                
+                                {% if clip.appeal_score %}
+                                <div class="appeal-score {{ 'high' if clip.appeal_score >= 8 else ('medium' if clip.appeal_score >= 6 else 'low') }}">
+                                    {{ clip.appeal_score }}/10
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <input type="checkbox" name="selected_clips" value="{{ loop.index0 }}" style="display: none;">
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div style="text-align: center; padding-top: 2rem; border-top: 2px solid #e9ecef;">
+                        <button type="submit" class="btn btn-primary btn-large" id="processBtn" disabled>
+                            <i class="fas fa-magic"></i>
+                            إنتاج المقاطع المحددة
+                        </button>
+                        <p style="margin-top: 1rem; color: #666;">
+                            اختر المقاطع التي تريد تحويلها إلى فيديوهات قصيرة
+                        </p>
+                        
+                        <!-- شريط التقدم -->
+                        <div id="processing-status" style="display: none; margin-top: 2rem;">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 0%"></div>
+                            </div>
+                            <p style="color: #667eea; font-weight: bold;">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                جاري معالجة المقاطع وإنتاج الفيديوهات القصيرة...
+                            </p>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            {% else %}
+            <!-- لا توجد مقاطع -->
+            <div class="card" style="text-align: center; padding: 3rem;">
+                <i class="fas fa-exclamation-triangle" style="font-size: 4rem; color: #ffc107; margin-bottom: 1rem;"></i>
+                <h3 style="color: #333; margin-bottom: 1rem;">لم يتم العثور على مقاطع مقترحة</h3>
+                
+                {% if local_file %}
+                <p style="color: #666; margin-bottom: 2rem;">
+                    لاستخدام ميزات الذكاء الاصطناعي الكاملة، يرجى استخدام رابط YouTube بدلاً من رفع الملفات المحلية.
+                </p>
+                {% else %}
+                <p style="color: #666; margin-bottom: 2rem;">
+                    لم يتمكن الذكاء الاصطناعي من تحليل المحتوى بنجاح. يرجى التأكد من:
+                </p>
+                <ul style="text-align: right; max-width: 400px; margin: 0 auto 2rem;">
+                    <li>أن الفيديو يحتوي على محتوى صوتي واضح</li>
+                    <li>أن الفيديو باللغة العربية أو الإنجليزية</li>
+                    <li>أن الفيديو يحتوي على محتوى قابل للتقسيم</li>
+                </ul>
+                {% endif %}
+                
+                <a href="/upload" class="btn btn-primary">
+                    <i class="fas fa-arrow-left"></i> المحاولة مرة أخرى
+                </a>
+            </div>
+            {% endif %}
+
+            <!-- نصائح مفيدة -->
+            <div class="grid grid-3" style="margin-top: 3rem;">
+                <div class="card" style="text-align: center;">
+                    <i class="fas fa-lightbulb" style="font-size: 2rem; color: #ffc107; margin-bottom: 1rem;"></i>
+                    <h4>نصيحة</h4>
+                    <p>اختر المقاطع التي تبدأ وتنتهي بشكل طبيعي لأفضل تجربة مشاهدة</p>
+                </div>
+                <div class="card" style="text-align: center;">
+                    <i class="fas fa-chart-line" style="font-size: 2rem; color: #28a745; margin-bottom: 1rem;"></i>
+                    <h4>الجاذبية</h4>
+                    <p>المقاطع ذات الدرجة الأعلى لديها فرصة أكبر للانتشار وجذب المشاهدات</p>
+                </div>
+                <div class="card" style="text-align: center;">
+                    <i class="fas fa-clock" style="font-size: 2rem; color: #667eea; margin-bottom: 1rem;"></i>
+                    <h4>المدة المثالية</h4>
+                    <p>المقاطع بين 15-60 ثانية تحقق أفضل أداء على منصات التواصل الاجتماعي</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedCount = 0;
+        
+        function toggleClip(card, index) {
+            const checkbox = card.querySelector('input[type="checkbox"]');
+            const processBtn = document.getElementById('processBtn');
+            const selectionCount = document.getElementById('selection-count');
+            
+            if (card.classList.contains('selected')) {
+                card.classList.remove('selected');
+                checkbox.checked = false;
+                selectedCount--;
+            } else {
+                card.classList.add('selected');
+                checkbox.checked = true;
+                selectedCount++;
+            }
+            
+            // تحديث العداد والزر
+            selectionCount.textContent = selectedCount;
+            processBtn.disabled = selectedCount === 0;
+            processBtn.innerHTML = selectedCount > 0 
+                ? `<i class="fas fa-magic"></i> إنتاج ${selectedCount} مقطع محدد` 
+                : '<i class="fas fa-magic"></i> إنتاج المقاطع المحددة';
+        }
+        
+        // معالجة إرسال النموذج
+        document.getElementById('clipsForm').addEventListener('submit', function(e) {
+            if (selectedCount === 0) {
+                e.preventDefault();
+                alert('يرجى اختيار مقطع واحد على الأقل');
+                return;
+            }
+            
+            // إظهار حالة المعالجة
+            document.getElementById('processBtn').disabled = true;
+            document.getElementById('processing-status').style.display = 'block';
+            
+            // محاكاة شريط التقدم
+            let progress = 0;
+            const progressBar = document.querySelector('#processing-status .progress-fill');
+            const interval = setInterval(() => {
+                progress += Math.random() * 20;
+                if (progress > 95) progress = 95;
+                progressBar.style.width = progress + '%';
+            }, 800);
+            
+            // تنظيف الفترة الزمنية بعد 10 ثوان
+            setTimeout(() => {
+                clearInterval(interval);
+                progressBar.style.width = '100%';
+            }, 10000);
+        });
+        
+        // تفعيل جميع المقاطع عند الضغط على Ctrl+A
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'a') {
+                e.preventDefault();
+                document.querySelectorAll('.clip-card:not(.selected)').forEach((card, index) => {
+                    card.click();
+                });
+            }
+        });
+
+        // إضافة اختصارات لوحة المفاتيح
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                // إلغاء تحديد جميع المقاطع
+                document.querySelectorAll('.clip-card.selected').forEach(card => {
+                    card.click();
+                });
+            }
+        });
+    </script>
+
+    <style>
+        .selection-info {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .clip-card {
+            position: relative;
+            margin-bottom: 0;
+        }
+        
+        .clip-card .clip-meta {
+            margin-top: 1rem;
+            font-size: 0.85rem;
+        }
+        
+        .clip-card .clip-meta i {
+            color: #667eea;
+            margin-left: 0.25rem;
+        }
+        
+        #processing-status {
+            background: rgba(102, 126, 234, 0.05);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            border-radius: 15px;
+            padding: 2rem;
+        }
+        
+        /* تحسينات للشاشات الصغيرة */
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            
+            .page-title h1 {
+                font-size: 2rem;
+            }
+            
+            .clip-card {
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</body>
+</html>

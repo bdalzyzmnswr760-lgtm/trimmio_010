@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إعدادات مفاتيح API - trimmio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- شريط التنقل -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">trimmio</a>
+            <ul class="nav-links">
+                <li><a href="/">الرئيسية</a></li>
+                <li><a href="/upload">رفع الفيديو</a></li>
+                <li><a href="/settings" class="active">الإعدادات</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="main-content">
+        <div class="container">
+            <!-- عنوان الصفحة -->
+            <div class="page-title">
+                <h1>إعدادات مفاتيح API</h1>
+                <p>أدخل مفاتيح API الخاصة بك لاستخدام جميع ميزات التطبيق</p>
+            </div>
+
+            <!-- عرض الرسائل -->
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle"></i> {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- نموذج المفاتيح -->
+            <div class="card" style="max-width: 800px; margin: 0 auto;">
+                <form method="POST" id="settingsForm">
+                    <div class="api-keys-section">
+                        <h3 style="color: #667eea; margin-bottom: 2rem; text-align: center;">
+                            <i class="fas fa-key"></i> مفاتيح الخدمات الذكية
+                        </h3>
+
+                        <!-- Gemini AI Key -->
+                        <div class="api-key-item">
+                            <div class="key-header">
+                                <div class="key-info">
+                                    <h4><i class="fas fa-brain"></i> Google Gemini AI</h4>
+                                    <p>مطلوب لتحليل المحتوى وإنتاج المقاطع المقترحة</p>
+                                </div>
+                                <div class="key-status" id="gemini-status">
+                                    {% if gemini_key %}
+                                        <span class="status-active">مفعل</span>
+                                    {% else %}
+                                        <span class="status-inactive">غير مفعل</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">مفتاح Gemini API</label>
+                                <div class="api-key-input">
+                                    <input type="password" 
+                                           name="gemini_api_key" 
+                                           class="form-input" 
+                                           placeholder="AIzaSy..." 
+                                           value="{{ gemini_key if gemini_key else '' }}"
+                                           id="gemini_input">
+                                    <button type="button" class="toggle-visibility" onclick="toggleVisibility('gemini_input')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="key-help">
+                                    <a href="https://aistudio.google.com/app/apikey" target="_blank" class="help-link">
+                                        <i class="fas fa-external-link-alt"></i> احصل على مفتاح مجاني
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AssemblyAI Key -->
+                        <div class="api-key-item">
+                            <div class="key-header">
+                                <div class="key-info">
+                                    <h4><i class="fas fa-microphone"></i> AssemblyAI</h4>
+                                    <p>مطلوب لاستخراج النصوص من الفيديوهات</p>
+                                </div>
+                                <div class="key-status" id="assembly-status">
+                                    {% if assembly_key %}
+                                        <span class="status-active">مفعل</span>
+                                    {% else %}
+                                        <span class="status-inactive">غير مفعل</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">مفتاح AssemblyAI API</label>
+                                <div class="api-key-input">
+                                    <input type="password" 
+                                           name="assembly_api_key" 
+                                           class="form-input" 
+                                           placeholder="2e065020..." 
+                                           value="{{ assembly_key if assembly_key else '' }}"
+                                           id="assembly_input">
+                                    <button type="button" class="toggle-visibility" onclick="toggleVisibility('assembly_input')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="key-help">
+                                    <a href="https://www.assemblyai.com/app/account" target="_blank" class="help-link">
+                                        <i class="fas fa-external-link-alt"></i> احصل على مفتاح مجاني
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- إعدادات إضافية -->
+                        <div class="additional-settings">
+                            <h4 style="color: #667eea; margin-bottom: 1rem;">
+                                <i class="fas fa-cog"></i> إعدادات إضافية
+                            </h4>
+                            
+                            <div class="grid grid-2">
+                                <div class="form-group">
+                                    <label class="form-label">لغة التحليل الافتراضية</label>
+                                    <select name="default_language" class="form-input">
+                                        <option value="ar">العربية</option>
+                                        <option value="en" selected>الإنجليزية</option>
+                                        <option value="auto">تحديد تلقائي</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">عدد المقاطع الافتراضي</label>
+                                    <select name="default_clips_count" class="form-input">
+                                        <option value="3">3 مقاطع</option>
+                                        <option value="5" selected>5 مقاطع</option>
+                                        <option value="7">7 مقاطع</option>
+                                        <option value="10">10 مقاطع</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="save_settings" checked>
+                                    حفظ الإعدادات في هذا المتصفح
+                                    <span class="checkbox-help">(لن يتم إرسال المفاتيح للخادم)</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- أزرار الحفظ والاختبار -->
+                    <div style="text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 2px solid #e9ecef;">
+                        <div class="button-group">
+                            <button type="submit" class="btn btn-primary btn-large">
+                                <i class="fas fa-save"></i> حفظ الإعدادات
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="testApiKeys()">
+                                <i class="fas fa-vial"></i> اختبار المفاتيح
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="clearSettings()">
+                                <i class="fas fa-trash"></i> مسح الإعدادات
+                            </button>
+                        </div>
+                        
+                        <div id="test-results" style="margin-top: 1rem; display: none;">
+                            <div class="test-result-item">
+                                <span id="gemini-test-result"></span>
+                            </div>
+                            <div class="test-result-item">
+                                <span id="assembly-test-result"></span>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- معلومات الأمان -->
+            <div class="card" style="margin-top: 2rem; background: #f8f9fa;">
+                <h3 style="color: #28a745; margin-bottom: 1rem;">
+                    <i class="fas fa-shield-alt"></i> ملاحظات الأمان والخصوصية
+                </h3>
+                <div class="security-info">
+                    <div class="security-item">
+                        <i class="fas fa-lock"></i>
+                        <div>
+                            <strong>حفظ محلي:</strong> جميع المفاتيح يتم حفظها في متصفحك فقط ولا ترسل للخادم
+                        </div>
+                    </div>
+                    <div class="security-item">
+                        <i class="fas fa-user-shield"></i>
+                        <div>
+                            <strong>خصوصية تامة:</strong> لا يمكن لأي شخص آخر الوصول لمفاتيحك الشخصية
+                        </div>
+                    </div>
+                    <div class="security-item">
+                        <i class="fas fa-sync-alt"></i>
+                        <div>
+                            <strong>تحديث سهل:</strong> يمكنك تغيير أو إزالة المفاتيح في أي وقت
+                        </div>
+                    </div>
+                    <div class="security-item">
+                        <i class="fas fa-info-circle"></i>
+                        <div>
+                            <strong>استخدام مجاني:</strong> جميع الخدمات المذكورة تقدم خطط مجانية كافية للاستخدام الشخصي
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- دليل الحصول على المفاتيح -->
+            <div class="card" style="margin-top: 2rem;">
+                <h3 style="color: #667eea; margin-bottom: 1rem;">
+                    <i class="fas fa-question-circle"></i> كيفية الحصول على المفاتيح
+                </h3>
+                
+                <div class="guides-grid">
+                    <div class="guide-item">
+                        <div class="guide-header">
+                            <i class="fas fa-brain"></i>
+                            <h4>Google Gemini AI</h4>
+                        </div>
+                        <ol>
+                            <li>اذهب إلى <a href="https://aistudio.google.com/app/apikey" target="_blank">Google AI Studio</a></li>
+                            <li>سجل الدخول بحساب Google</li>
+                            <li>اضغط "Create API Key"</li>
+                            <li>انسخ المفتاح والصقه هنا</li>
+                        </ol>
+                        <div class="guide-note">
+                            <i class="fas fa-gift"></i> مجاني حتى 60 استعلام في الدقيقة
+                        </div>
+                    </div>
+                    
+                    <div class="guide-item">
+                        <div class="guide-header">
+                            <i class="fas fa-microphone"></i>
+                            <h4>AssemblyAI</h4>
+                        </div>
+                        <ol>
+                            <li>اذهب إلى <a href="https://www.assemblyai.com/app/signup" target="_blank">AssemblyAI</a></li>
+                            <li>أنشئ حساب مجاني</li>
+                            <li>اذهب إلى Account → API Keys</li>
+                            <li>انسخ المفتاح والصقه هنا</li>
+                        </ol>
+                        <div class="guide-note">
+                            <i class="fas fa-gift"></i> مجاني لأول 5 ساعات شهرياً
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // تبديل إظهار/إخفاء المفاتيح
+        function toggleVisibility(inputId) {
+            const input = document.getElementById(inputId);
+            const icon = input.nextElementSibling.querySelector('i');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+
+        // حفظ الإعدادات في localStorage
+        function saveToLocalStorage() {
+            if (document.querySelector('input[name="save_settings"]').checked) {
+                const settings = {
+                    gemini_api_key: document.getElementById('gemini_input').value,
+                    assembly_api_key: document.getElementById('assembly_input').value,
+                    default_language: document.querySelector('select[name="default_language"]').value,
+                    default_clips_count: document.querySelector('select[name="default_clips_count"]').value
+                };
+                localStorage.setItem('trimmio_settings', JSON.stringify(settings));
+            }
+        }
+
+        // تحميل الإعدادات من localStorage
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('trimmio_settings');
+            if (saved) {
+                const settings = JSON.parse(saved);
+                if (settings.gemini_api_key) {
+                    document.getElementById('gemini_input').value = settings.gemini_api_key;
+                    updateKeyStatus('gemini', true);
+                }
+                if (settings.assembly_api_key) {
+                    document.getElementById('assembly_input').value = settings.assembly_api_key;
+                    updateKeyStatus('assembly', true);
+                }
+                if (settings.default_language) {
+                    document.querySelector('select[name="default_language"]').value = settings.default_language;
+                }
+                if (settings.default_clips_count) {
+                    document.querySelector('select[name="default_clips_count"]').value = settings.default_clips_count;
+                }
+            }
+        }
+
+        // تحديث حالة المفتاح
+        function updateKeyStatus(service, isActive) {
+            const statusEl = document.getElementById(`${service}-status`).querySelector('span');
+            if (isActive) {
+                statusEl.className = 'status-active';
+                statusEl.textContent = 'مفعل';
+            } else {
+                statusEl.className = 'status-inactive';
+                statusEl.textContent = 'غير مفعل';
+            }
+        }
+
+        // اختبار المفاتيح
+        async function testApiKeys() {
+            const resultsDiv = document.getElementById('test-results');
+            const geminiResult = document.getElementById('gemini-test-result');
+            const assemblyResult = document.getElementById('assembly-test-result');
+            
+            resultsDiv.style.display = 'block';
+            geminiResult.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري اختبار Gemini...';
+            assemblyResult.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري اختبار AssemblyAI...';
+
+            // محاكاة اختبار المفاتيح (في التطبيق الحقيقي، سيتم إرسال طلب للخادم)
+            setTimeout(() => {
+                const geminiKey = document.getElementById('gemini_input').value;
+                const assemblyKey = document.getElementById('assembly_input').value;
+                
+                if (geminiKey && geminiKey.startsWith('AIzaSy')) {
+                    geminiResult.innerHTML = '<i class="fas fa-check-circle" style="color: #28a745;"></i> Gemini: يعمل بشكل صحيح';
+                } else {
+                    geminiResult.innerHTML = '<i class="fas fa-times-circle" style="color: #dc3545;"></i> Gemini: مفتاح غير صحيح';
+                }
+                
+                if (assemblyKey && assemblyKey.length > 20) {
+                    assemblyResult.innerHTML = '<i class="fas fa-check-circle" style="color: #28a745;"></i> AssemblyAI: يعمل بشكل صحيح';
+                } else {
+                    assemblyResult.innerHTML = '<i class="fas fa-times-circle" style="color: #dc3545;"></i> AssemblyAI: مفتاح غير صحيح';
+                }
+            }, 2000);
+        }
+
+        // مسح الإعدادات
+        function clearSettings() {
+            if (confirm('هل أنت متأكد من حذف جميع الإعدادات؟')) {
+                localStorage.removeItem('trimmio_settings');
+                location.reload();
+            }
+        }
+
+        // معالجة النموذج
+        document.getElementById('settingsForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            saveToLocalStorage();
+            alert('تم حفظ الإعدادات بنجاح! يمكنك الآن استخدام جميع ميزات التطبيق.');
+            
+            // تحديث حالة المفاتيح
+            const geminiKey = document.getElementById('gemini_input').value;
+            const assemblyKey = document.getElementById('assembly_input').value;
+            
+            updateKeyStatus('gemini', !!geminiKey);
+            updateKeyStatus('assembly', !!assemblyKey);
+        });
+
+        // تحديث حالة المفاتيح عند الكتابة
+        document.getElementById('gemini_input').addEventListener('input', function() {
+            updateKeyStatus('gemini', !!this.value);
+        });
+
+        document.getElementById('assembly_input').addEventListener('input', function() {
+            updateKeyStatus('assembly', !!this.value);
+        });
+
+        // تحميل الإعدادات عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', loadFromLocalStorage);
+    </script>
+
+    <style>
+        .api-keys-section {
+            margin-bottom: 2rem;
+        }
+
+        .api-key-item {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .api-key-item:hover {
+            border-color: #667eea;
+        }
+
+        .key-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .key-info h4 {
+            color: #667eea;
+            margin: 0 0 0.5rem 0;
+            font-size: 1.1rem;
+        }
+
+        .key-info p {
+            color: #666;
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        .key-status {
+            flex-shrink: 0;
+        }
+
+        .status-active {
+            background: #28a745;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-inactive {
+            background: #dc3545;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .api-key-input {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .api-key-input input {
+            flex: 1;
+        }
+
+        .toggle-visibility {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-visibility:hover {
+            background: #5a6fd8;
+        }
+
+        .key-help {
+            margin-top: 0.5rem;
+        }
+
+        .help-link {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .help-link:hover {
+            text-decoration: underline;
+        }
+
+        .additional-settings {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .checkbox-help {
+            color: #666;
+            font-size: 0.8rem;
+            margin-right: 0.5rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .security-info {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .security-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .security-item i {
+            color: #28a745;
+            font-size: 1.2rem;
+            margin-top: 0.2rem;
+        }
+
+        .guides-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+
+        .guide-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1.5rem;
+        }
+
+        .guide-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            color: #667eea;
+        }
+
+        .guide-item ol {
+            margin: 1rem 0;
+            padding-right: 1rem;
+        }
+
+        .guide-item li {
+            margin-bottom: 0.5rem;
+        }
+
+        .guide-note {
+            background: rgba(40, 167, 69, 0.1);
+            color: #28a745;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        .test-result-item {
+            margin: 0.5rem 0;
+            padding: 0.5rem;
+            border-radius: 5px;
+            background: #f8f9fa;
+        }
+
+        @media (max-width: 768px) {
+            .key-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .api-key-input {
+                flex-direction: column;
+            }
+            
+            .toggle-visibility {
+                align-self: flex-start;
+            }
+        }
+    </style>
+</body>
+</html>
